@@ -1,0 +1,131 @@
+{
+  "blocked_columns": {
+    "notifications": ["is_read"],
+    "uni": ["id","school_id","school","password"],
+    "activity_scores": ["raw_score"],
+    "schools": ["status","logo"],
+    "students": ["created_at"],
+    "teachers": ["created_at"],
+    "suggestions": ["created_at"],
+    "permissions": ["permissions"]
+    },
+  "blocked": {
+    "tables": ["student_notifications","plans","student_learning_styles","student_preferences","student_sessions","adminz","android_metadata","timetable","classes","info_likes","info_replies","note_versions","settings","events","announcement_recipients"]
+    },
+  
+  "foreign_keys": {
+    "student": [
+      {
+        "table": "schools",
+        "local_key": "school_id",
+        "foreign_key": "id",
+        "select_columns": ["school_name", "school_id"]
+      }
+    ]
+  },
+  
+  "where_conditions": {
+    "students": [
+      {
+        "column": "school_id",
+        "operator": "IS NOT NULL",
+        "value": null
+      }
+    ],
+    "announcements": [
+      {
+        "column": "school",
+        "operator": "=",
+        "value": "$school_id"
+      }
+      ],
+    "suggestions": [
+      {
+        "column": "school_id",
+        "operator": "=",
+        "value": "$school_id"
+      }
+      ],
+    "teachers": [
+      {
+        "column": "school_id",
+        "operator": "=",
+        "value": "$school_id"
+      }
+      ],
+    "supports": [
+      {
+        "column": "school_id",
+        "operator": "=",
+        "value": "$school_id"
+      }
+      ],
+    "timetables": [
+      {
+        "column": "school_id",
+        "operator": "=",
+        "value": "$school_id"
+      }
+      ],
+    "info_posts": [
+      {
+        "column": "school_id",
+        "operator": "=",
+        "value": "$school_id"
+      }
+      ],
+    "notifications": [
+      {
+        "column": "school_id",
+        "operator": "=",
+        "value": "$school_id"
+      }
+      ],
+    "logs": [
+      {
+        "column": "school_id",
+        "operator": "=",
+        "value": "$school_id"
+      }
+      ],
+    "assignments": [
+      {
+        "column": "school",
+        "operator": "=",
+        "value": "$school_id"
+      }
+      ],
+    "schools": [
+      {
+        "column": "school_id",
+        "operator": "=",
+        "value": "$school_id"
+      },
+      {
+        "column": "status",
+        "operator": "=",
+        "value": "active"
+      }
+    ]
+  },
+  
+  "max_data_length": 100,
+  
+  "_documentation": {
+    "blocked_columns": "Columns that will be completely hidden from the API response",
+    "foreign_keys": {
+      "description": "Automatic JOIN relationships when querying a table",
+      "table": "The foreign table to join",
+      "local_key": "Column in the main table",
+      "foreign_key": "Column in the foreign table",
+      "select_columns": "Columns to select from the foreign table (or ['*'] for all)"
+    },
+    "where_conditions": {
+      "description": "Filters applied to data queries",
+      "column": "Column to filter on",
+      "operator": "SQL operator (=, !=, >, <, IS NOT NULL, etc.)",
+      "value": "Value to compare (null for IS NOT NULL)"
+    },
+    "max_data_length": "Maximum characters per field (longer data will be truncated)"
+  }
+}

@@ -1,0 +1,410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Data Analysis</title>
+    <script src="../../tw.js"></script>
+    <style>
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+        
+        .ios-card {
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(20px);
+            border-radius: 16px;
+        }
+        
+        .ios-button {
+            border-radius: 12px;
+            font-weight: 500;
+            transition: all 0.2s ease;
+        }
+        
+        .ios-button:active {
+            transform: scale(0.96);
+        }
+        
+        .ios-input {
+            border-radius: 10px;
+            background: rgba(120, 120, 128, 0.12);
+            border: none;
+        }
+        
+        .ios-input:focus {
+            background: rgba(120, 120, 128, 0.16);
+            outline: none;
+        }
+        
+        .checkbox-ios {
+            appearance: none;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            border: 2px solid #c7c7cc;
+            background: white;
+            cursor: pointer;
+            position: relative;
+        }
+        
+        .checkbox-ios:checked {
+            background: #007aff;
+            border-color: #007aff;
+        }
+        
+        .checkbox-ios:checked::after {
+            content: '✓';
+            position: absolute;
+            color: white;
+            font-size: 14px;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+        }
+        
+        .ai-glow {
+            box-shadow: 0 0 20px rgba(147, 51, 234, 0.3);
+        }
+        
+        .gradient-text {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+        
+        .ai-shimmer {
+            background: linear-gradient(90deg, 
+                rgba(147, 51, 234, 0.1) 0%, 
+                rgba(79, 70, 229, 0.2) 50%, 
+                rgba(147, 51, 234, 0.1) 100%);
+            background-size: 200% 100%;
+            animation: shimmer 3s infinite;
+        }
+        
+        @keyframes shimmer {
+            0% { background-position: -200% 0; }
+            100% { background-position: 200% 0; }
+        }
+        
+        .csv-preview {
+            font-family: 'SF Mono', Monaco, 'Cascadia Code', 'Roboto Mono', Consolas, 'Courier New', monospace;
+            font-size: 13px;
+            line-height: 1.6;
+        }
+    </style>
+</head>
+<body class="bg-gradient-to-br from-purple-50 via-blue-50 to-indigo-50 min-h-screen">
+    <div class="container mx-auto px-4 py-6 max-w-6xl">
+        <!-- Header -->
+        <div class="text-center mb-8">
+            <h1 class="text-4xl font-bold gradient-text mb-2">AI Data Analysis</h1>
+            <p class="text-gray-600">Intelligent data exploration and insights</p>
+        </div>
+        
+        <!-- Step 1: Table Selection -->
+        <div id="step1" class="ios-card shadow-lg p-6 mb-4">
+            <div class="flex items-center mb-4">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-center text-white font-bold mr-3">1</div>
+                <h2 class="text-xl font-semibold">Select Data Source</h2>
+            </div>
+            <div>
+                <label class="block text-sm font-medium text-gray-700 mb-2">Table</label>
+                <select id="tableSelect" class="w-full px-4 py-3 ios-input text-gray-900">
+                    <option value="">Choose a table...</option>
+                </select>
+            </div>
+        </div>
+
+        <!-- Step 2: Column Selection -->
+        <div id="step2" class="ios-card shadow-lg p-6 mb-4 hidden">
+            <div class="flex items-center mb-4">
+                <div class="w-10 h-10 rounded-full bg-gradient-to-r from-purple-500 to-indigo-500 flex items-center justify-center text-white font-bold mr-3">2</div>
+                <h2 class="text-xl font-semibold">Select Columns</h2>
+            </div>
+            <p class="text-sm text-gray-600 mb-4">Choose the data fields you want to analyze</p>
+            <div id="columnCheckboxes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3 mb-4"></div>
+            <div class="flex gap-3">
+                <button id="selectAllBtn" class="px-4 py-2 ios-button bg-gray-200 text-gray-700 hover:bg-gray-300">
+                    Select All
+                </button>
+                <button id="deselectAllBtn" class="px-4 py-2 ios-button bg-gray-200 text-gray-700 hover:bg-gray-300">
+                    Clear All
+                </button>
+                <button id="loadDataBtn" class="px-6 py-3 ios-button bg-gradient-to-r from-purple-600 to-indigo-600 text-white hover:from-purple-700 hover:to-indigo-700 ml-auto ai-glow">
+                    ✨ Analyze Data
+                </button>
+            </div>
+        </div>
+
+        <!-- Loading State -->
+        <div id="loadingState" class="ios-card shadow-lg p-8 mb-4 hidden">
+            <div class="text-center">
+                <div class="inline-block w-16 h-16 border-4 border-purple-200 border-t-purple-600 rounded-full animate-spin mb-4"></div>
+                <p class="text-gray-600">AI is processing your data...</p>
+            </div>
+        </div>
+
+        <!-- Data Display -->
+        <div id="dataDisplay" class="ios-card shadow-lg p-6 hidden">
+            <div class="flex justify-between items-center mb-4">
+                <div class="flex items-center">
+                    <div class="w-10 h-10 rounded-full bg-gradient-to-r from-green-500 to-emerald-500 flex items-center justify-center text-white font-bold mr-3">✓</div>
+                    <h2 class="text-xl font-semibold">Data Preview</h2>
+                </div>
+                <button id="downloadCsvBtn" class="px-4 py-2 ios-button bg-gradient-to-r from-green-600 to-emerald-600 text-white hover:from-green-700 hover:to-emerald-700">
+                    ⬇ Download CSV
+                </button>
+            </div>
+            
+            <!-- Stats -->
+            <div id="dataStats" class="grid grid-cols-3 gap-4 mb-6"></div>
+            
+            <!-- CSV Preview -->
+            <div class="bg-gray-900 rounded-xl p-4 overflow-x-auto">
+                <div class="flex items-center justify-between mb-2">
+                    <span class="text-gray-400 text-xs font-medium">CSV OUTPUT</span>
+                    <span id="charCount" class="text-gray-500 text-xs"></span>
+                </div>
+                <pre id="csvPreview" class="csv-preview text-green-400 overflow-x-auto"></pre>
+            </div>
+            
+            <!-- AI Insights -->
+            <div id="aiInsights" class="mt-6 ai-shimmer rounded-xl p-4">
+                <h3 class="text-lg font-semibold text-purple-900 mb-2">🤖 AI Insights</h3>
+                <p class="text-gray-700" id="insightsText">Analyzing data patterns...</p>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        let currentTable = '';
+        let selectedColumns = [];
+        let currentData = [];
+
+        // Load available tables
+        async function loadTables() {
+            try {
+                const response = await fetch('api.php?action=getTables');
+                const tables = await response.json();
+                const select = document.getElementById('tableSelect');
+                tables.forEach(table => {
+                    const option = document.createElement('option');
+                    option.value = table.replace(" ","_");
+                    option.textContent = table.charAt(0).toUpperCase() + table.slice(1);
+                    select.appendChild(option);
+                });
+            } catch (error) {
+                console.error('Error loading tables:', error);
+                showError('Failed to load tables');
+            }
+        }
+
+        // Handle table selection
+        document.getElementById('tableSelect').addEventListener('change', async function() {
+            const table = this.value;
+            if (!table) {
+                document.getElementById('step2').classList.add('hidden');
+                return;
+            }
+
+            currentTable = table;
+
+            try {
+                const response = await fetch(`api.php?action=getColumns&table=${table}`);
+                const result = await response.json();
+                
+                if (result.error) {
+                    showError(result.error);
+                    return;
+                }
+                
+                const container = document.getElementById('columnCheckboxes');
+                container.innerHTML = '';
+                
+                result.columns.forEach(col => {
+                    const div = document.createElement('div');
+                    div.className = 'flex items-center p-3 bg-white rounded-lg border border-gray-200';
+                    
+                    const checkbox = document.createElement('input');
+                    checkbox.type = 'checkbox';
+                    checkbox.id = `col_${col}`;
+                    checkbox.value = col;
+                    checkbox.className = 'checkbox-ios mr-3';
+                    checkbox.checked = true;
+                    
+                    const label = document.createElement('label');
+                    label.htmlFor = `col_${col}`;
+                    label.className = 'text-sm text-gray-700 cursor-pointer flex-1';
+                    label.textContent = col;
+                    
+                    div.appendChild(checkbox);
+                    div.appendChild(label);
+                    container.appendChild(div);
+                });
+                
+                document.getElementById('step2').classList.remove('hidden');
+            } catch (error) {
+                console.error('Error loading columns:', error);
+                showError('Failed to load columns');
+            }
+        });
+
+        // Select all columns
+        document.getElementById('selectAllBtn').addEventListener('click', function() {
+            document.querySelectorAll('#columnCheckboxes input[type="checkbox"]').forEach(cb => {
+                cb.checked = true;
+            });
+        });
+
+        // Deselect all columns
+        document.getElementById('deselectAllBtn').addEventListener('click', function() {
+            document.querySelectorAll('#columnCheckboxes input[type="checkbox"]').forEach(cb => {
+                cb.checked = false;
+            });
+        });
+
+        // Load data with selected columns
+        document.getElementById('loadDataBtn').addEventListener('click', async function() {
+            const checkboxes = document.querySelectorAll('#columnCheckboxes input[type="checkbox"]:checked');
+            selectedColumns = Array.from(checkboxes).map(cb => cb.value);
+            
+            if (selectedColumns.length === 0) {
+                showError('Please select at least one column');
+                return;
+            }
+
+            // Show loading
+            document.getElementById('loadingState').classList.remove('hidden');
+            document.getElementById('dataDisplay').classList.add('hidden');
+
+            try {
+                const columnsParam = selectedColumns.join(',');
+                const url = `api.php?action=getData&table=${currentTable}&columns=${encodeURIComponent(columnsParam)}`;
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.error) {
+                    showError(result.error);
+                    document.getElementById('loadingState').classList.add('hidden');
+                    return;
+                }
+                
+                currentData = result.data;
+                
+                // Simulate AI processing
+                setTimeout(() => {
+                    displayDataAsCsv(result.data, result.columns);
+                    generateInsights(result.data, result.columns);
+                    document.getElementById('loadingState').classList.add('hidden');
+                    document.getElementById('dataDisplay').classList.remove('hidden');
+                }, 800);
+                
+            } catch (error) {
+                console.error('Error loading data:', error);
+                showError('Failed to load data');
+                document.getElementById('loadingState').classList.add('hidden');
+            }
+        });
+
+        // Display data as CSV
+        function displayDataAsCsv(data, columns) {
+            let csv = '';
+            
+            // Add header
+            csv += columns.join(',') + '\n';
+            
+            // Add data rows
+            data.forEach((row) => {
+                const values = columns.map(col => {
+                    let value = row[col];
+                    if (value === null || value === undefined) {
+                        value = '';
+                    }
+                    value = String(value);
+                    if (value.includes(',') || value.includes('"') || value.includes('\n')) {
+                        value = '"' + value.replace(/"/g, '""') + '"';
+                    }
+                    return value;
+                });
+                
+                csv += values.join(',') + '\n';
+            });
+            
+            document.getElementById('csvPreview').textContent = csv;
+            document.getElementById('charCount').textContent = `${csv.length} characters`;
+            
+            // Update stats
+            updateStats(data, columns);
+        }
+
+        // Update statistics
+        function updateStats(data, columns) {
+            const statsContainer = document.getElementById('dataStats');
+            statsContainer.innerHTML = `
+                <div class="bg-gradient-to-br from-blue-50 to-blue-100 rounded-lg p-4">
+                    <div class="text-2xl font-bold text-blue-900">${data.length}</div>
+                    <div class="text-sm text-blue-700">Total Records</div>
+                </div>
+                <div class="bg-gradient-to-br from-purple-50 to-purple-100 rounded-lg p-4">
+                    <div class="text-2xl font-bold text-purple-900">${columns.length}</div>
+                    <div class="text-sm text-purple-700">Columns</div>
+                </div>
+                <div class="bg-gradient-to-br from-green-50 to-green-100 rounded-lg p-4">
+                    <div class="text-2xl font-bold text-green-900">${(data.length * columns.length)}</div>
+                    <div class="text-sm text-green-700">Data Points</div>
+                </div>
+            `;
+        }
+
+        // Generate AI insights
+        function generateInsights(data, columns) {
+            const insights = [];
+            
+            if (data.length > 0) {
+                insights.push(`Dataset contains ${data.length} records across ${columns.length} fields.`);
+                
+                // Check for null values
+                let nullCount = 0;
+                data.forEach(row => {
+                    columns.forEach(col => {
+                        if (row[col] === null || row[col] === undefined || row[col] === '') {
+                            nullCount++;
+                        }
+                    });
+                });
+                
+                if (nullCount > 0) {
+                    insights.push(`Detected ${nullCount} empty or null values.`);
+                }
+                
+                insights.push(`Data is ready for export and analysis.`);
+            }
+            
+            document.getElementById('insightsText').textContent = insights.join(' ');
+        }
+
+        // Download CSV
+        document.getElementById('downloadCsvBtn').addEventListener('click', function() {
+            const csvContent = document.getElementById('csvPreview').textContent;
+            const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+            const url = window.URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `${currentTable}_${new Date().toISOString().split('T')[0]}.csv`;
+            document.body.appendChild(a);
+            a.click();
+            document.body.removeChild(a);
+            window.URL.revokeObjectURL(url);
+        });
+
+        // Show error
+        function showError(message) {
+            alert(message);
+        }
+
+        // Initialize
+        loadTables();
+    </script>
+</body>
+</html>
